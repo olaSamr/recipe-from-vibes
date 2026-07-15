@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe From Vibes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* -- reset and base typography -- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --warm-cream: #fdf6ee;
+            --burnt-orange: #c4652a;
+            --deep-terracotta: #a0422a;
+            --golden-honey: #d4a245;
+            --olive-green: #5c6b3c;
+            --soft-sage: #8a9a6b;
+            --charcoal: #2c2c2c;
+            --warm-gray: #6b6259;
+            --light-tan: #f0e6d8;
+            --card-white: #fffcf8;
+            --shadow-warm: rgba(44, 44, 44, 0.08);
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --font-handwritten: 'Caveat', cursive;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--warm-cream);
+            color: var(--charcoal);
+            min-height: 100vh;
+            line-height: 1.6;
+            /* subtle food texture overlay via gradient noise */
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(212, 162, 69, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(196, 101, 42, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(92, 107, 60, 0.04) 0%, transparent 50%);
+        }
+
+        /* -- texture overlay for that cookbook feel -- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4a245' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* -- header -- */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding-top: 1rem;
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            color: var(--deep-terracotta);
+            margin-bottom: 0.3rem;
+            letter-spacing: -0.02em;
+        }
+
+        header .tagline {
+            font-family: var(--font-handwritten);
+            font-size: 1.4rem;
+            color: var(--warm-gray);
+            font-weight: 400;
+        }
+
+        /* -- settings gear icon -- */
+        .settings-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--warm-gray);
+            opacity: 0.6;
+            transition: opacity 0.2s, transform 0.3s;
+        }
+        .settings-toggle:hover {
+            opacity: 1;
+            transform: rotate(45deg);
+        }
+
+        /* -- settings panel -- */
+        .settings-panel {
+            background: var(--card-white);
+            border: 1px solid var(--light-tan);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: none;
+            box-shadow: 0 4px 20px var(--shadow-warm);
+        }
+        .settings-panel.open { display: block; }
+
+        .settings-panel h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--deep-terracotta);
+            margin-bottom: 1rem;
+        }
+
+        .settings-panel label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--warm-gray);
+            margin-bottom: 0.3rem;
+        }
+
+        .settings-panel input[type="password"] {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--light-tan);
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            background: var(--warm-cream);
+            margin-bottom: 1rem;
+        }
+
+        .settings-panel input[type="password"]:focus {
+            outline: none;
+            border-color: var(--golden-honey);
+            box-shadow: 0 0 0 3px rgba(212, 162, 69, 0.15);
+        }
+
+        .settings-note {
+            font-size: 0.78rem;
+            color: var(--warm-gray);
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        /* -- dietary toggles -- */
+        .dietary-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .dietary-section h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--charcoal);
+            margin-bottom: 0.6rem;
+        }
+
+        .dietary-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .dietary-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            border: 1.5px solid var(--light-tan);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--warm-gray);
+            background: var(--card-white);
+            user-select: none;
+        }
+
+        .dietary-toggle:hover {
+            border-color: var(--soft-sage);
+        }
+
+        .dietary-toggle.active {
+            background: var(--olive-green);
+            color: white;
+            border-color: var(--olive-green);
+        }
+
+        .dietary-toggle .emoji { font-size: 1rem; }
+
+        /* -- main input area -- */
+        .vibe-input-area {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .vibe-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1.5rem;
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: var(--charcoal);
+            background: var(--card-white);
+            border: 2px solid var(--light-tan);
+            border-radius: 16px;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .vibe-input:focus {
+            outline: none;
+            border-color: var(--golden-honey);
+            box-shadow: 0 4px 24px rgba(212, 162, 69, 0.12);
+        }
+
+        .vibe-input::placeholder {
+            color: var(--warm-gray);
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        /* -- buttons -- */
+        .button-row {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0.8rem 1.6rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--burnt-orange);
+            color: white;
+            box-shadow: 0 4px 12px rgba(196, 101, 42, 0.25);
+        }
+        .btn-primary:hover {
+            background: var(--deep-terracotta);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(196, 101, 42, 0.35);
+        }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: var(--light-tan);
+            color: var(--charcoal);
+        }
+        .btn-secondary:hover {
+            background: var(--golden-honey);
+            color: white;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--warm-gray);
+            border: 1.5px solid var(--light-tan);
+        }
+        .btn-ghost:hover {
+            border-color: var(--burnt-orange);
+            color: var(--burnt-orange);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* -- loading animation -- */
+        .loading-area {
+            display: none;
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+        .loading-area.visible { display: block; }
+
+        .cooking-icons {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .cooking-icons span {
+            display: inline-block;
+            animation: cookBounce 1.4s ease-in-out infinite;
+        }
+        .cooking-icons span:nth-child(2) { animation-delay: 0.2s; }
+        .cooking-icons span:nth-child(3) { animation-delay: 0.4s; }
+        .cooking-icons span:nth-child(4) { animation-delay: 0.6s; }
+
+        @keyframes cookBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-8px) rotate(-5deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-4px) rotate(5deg); }
+        }
+
+        .loading-text {
+            font-family: var(--font-handwritten);
+            font-size: 1.3rem;
+            color: var(--warm-gray);
+        }
+
+        /* -- recipe card -- looks like a magazine spread -- */
+        .recipe-card {
+            display: none;
+            background: var(--card-white);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 8px 40px var(--shadow-warm), 0 1px 3px rgba(0,0,0,0.04);
+            border: 1px solid rgba(212, 162, 69, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .recipe-card.visible { display: block; }
+
+        /* decorative corner flourish */
+        .recipe-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 120px; height: 120px;
+            background: radial-gradient(circle at top right, rgba(212, 162, 69, 0.08), transparent 70%);
+            pointer-events: none;
+        }
+
+        .recipe-name {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            color: var(--deep-terracotta);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .recipe-vibe-match {
+            font-family: var(--font-handwritten);
+            font-size: 1.15rem;
+            color: var(--warm-gray);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--light-tan);
+            line-height: 1.5;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .recipe-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.88rem;
+            color: var(--warm-gray);
+            font-weight: 500;
+        }
+
+        .recipe-meta-item .icon {
+            font-size: 1.1rem;
+        }
+
+        .recipe-section-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--charcoal);
+            margin: 1.5rem 0 0.8rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--light-tan);
+        }
+
+        .recipe-section-title:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .ingredients-list {
+            list-style: none;
+            columns: 2;
+            column-gap: 2rem;
+        }
+
+        @media (max-width: 500px) {
+            .ingredients-list { columns: 1; }
+        }
+
+        .ingredients-list li {
+            padding: 0.3rem 0;
+            font-size: 0.92rem;
+            break-inside: avoid;
+            position: relative;
+            padding-left: 1.2rem;
+        }
+
+        .ingredients-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.65rem;
+            width: 6px; height: 6px;
+            background: var(--golden-honey);
+            border-radius: 50%;
+        }
+
+        .steps-list {
+            list-style: none;
+            counter-reset: steps;
+        }
+
+        .steps-list li {
+            counter-increment: steps;
+            padding: 0.8rem 0 0.8rem 2.8rem;
+            position: relative;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border-bottom: 1px dashed rgba(212, 162, 69, 0.15);
+        }
+
+        .steps-list li:last-child { border-bottom: none; }
+
+        .steps-list li::before {
+            content: counter(steps);
+            position: absolute;
+            left: 0; top: 0.7rem;
+            width: 2rem; height: 2rem;
+            background: var(--burnt-orange);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+
+        .recipe-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--light-tan);
+        }
+
+        /* -- history section -- */
+        .history-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--light-tan);
+        }
+
+        .history-section h2 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            color: var(--charcoal);
+            margin-bottom: 1rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            background: var(--card-white);
+            border: 1px solid var(--light-tan);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: var(--golden-honey);
+            box-shadow: 0 2px 8px var(--shadow-warm);
+        }
+
+        .history-vibe {
+            font-size: 0.9rem;
+            color: var(--charcoal);
+            font-weight: 500;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-recipe-name {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            color: var(--burnt-orange);
+            margin-left: 1rem;
+            white-space: nowrap;
+        }
+
+        .history-delete {
+            margin-left: 0.8rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--warm-gray);
+            opacity: 0.4;
+            font-size: 1.1rem;
+            transition: opacity 0.2s, color 0.2s;
+            padding: 0.2rem;
+        }
+        .history-delete:hover {
+            opacity: 1;
+            color: var(--deep-terracotta);
+        }
+
+        .clear-history {
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            color: var(--warm-gray);
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: 0.6;
+            text-decoration: underline;
+        }
+        .clear-history:hover { opacity: 1; }
+
+        /* -- print styles -- */
+        @media print {
+            body { background: white; }
+            body::before { display: none; }
+            .container { max-width: 100%; padding: 0; }
+            header, .vibe-input-area, .button-row, .settings-toggle,
+            .settings-panel, .dietary-section, .loading-area,
+            .history-section, .recipe-actions { display: none !important; }
+            .recipe-card {
+                display: block !important;
+                box-shadow: none;
+                border: none;
+                padding: 1rem;
+                margin: 0;
+                border-radius: 0;
+            }
+            .recipe-card::before { display: none; }
+            .recipe-name { font-size: 1.8rem; }
+        }
+
+        /* -- responsive -- */
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            .recipe-card { padding: 1.5rem; }
+            .recipe-meta { gap: 0.8rem; }
+            .button-row { flex-direction: column; }
+            .btn { width: 100%; justify-content: center; }
+        }
+
+        /* -- fade-in animation for recipe card -- */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .recipe-card.visible {
+            animation: fadeSlideUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="settings-toggle" onclick="toggleSettings()" aria-label="Settings">&#9881;</button>
+
+        <header>
+            <h1>Recipe From Vibes</h1>
+            <p class="tagline">Tell me a mood. I'll feed it.</p>
+        </header>
+
+        <!-- settings panel for API key -->
+        <div class="settings-panel" id="settingsPanel">
+            <h3>Settings</h3>
+            <label for="apiKeyInput">Claude API Key</label>
+            <input type="password" id="apiKeyInput" placeholder="sk-ant-..." onchange="saveApiKey()">
+            <p class="settings-note">
+                Your key is stored locally in your browser. Without a key, you'll get curated
+                vibe-recipe pairings from our pre-built collection. With a key, Claude will craft
+                unique recipes matched to your exact mood.
+            </p>
+        </div>
+
+        <!-- dietary restrictions -->
+        <div class="dietary-section">
+            <h4>Dietary Preferences</h4>
+            <div class="dietary-toggles">
+                <button class="dietary-toggle" data-diet="vegetarian" onclick="toggleDiet(this)">
+                    <span class="emoji">&#127807;</span> Vegetarian
+                </button>
+                <button class="dietary-toggle" data-diet="vegan" onclick="toggleDiet(this)">
+                    <span class="emoji">&#127793;</span> Vegan
+                </button>
+                <button class="dietary-toggle" data-diet="gluten-free" onclick="toggleDiet(this)">
+                    <span class="emoji">&#127838;</span> Gluten-Free
+                </button>
+                <button class="dietary-toggle" data-diet="dairy-free" onclick="toggleDiet(this)">
+                    <span class="emoji">&#129371;</span> Dairy-Free
+                </button>
+            </div>
+        </div>
+
+        <!-- main vibe input -->
+        <div class="vibe-input-area">
+            <textarea
+                class="vibe-input"
+                id="vibeInput"
+                placeholder="lazy summer afternoon..."
+                onkeydown="handleKeydown(event)"
+            ></textarea>
+        </div>
+
+        <!-- action buttons -->
+        <div class="button-row">
+            <button class="btn btn-primary" id="cookBtn" onclick="generateRecipe()">
+                &#127859; Cook This Vibe
+            </button>
+            <button class="btn btn-secondary" onclick="surpriseMe()">
+                &#127922; Surprise Me
+            </button>
+            <button class="btn btn-ghost" id="printBtn" onclick="window.print()" style="display:none;">
+                &#128424; Print Recipe
+            </button>
+        </div>
+
+        <!-- loading state with animated cooking icons -->
+        <div class="loading-area" id="loadingArea">
+            <div class="cooking-icons">
+                <span>&#127859;</span>
+                <span>&#128293;</span>
+                <span>&#129379;</span>
+                <span>&#127834;</span>
+            </div>
+            <p class="loading-text">Channeling your energy into something delicious...</p>
+        </div>
+
+        <!-- recipe card -->
+        <div class="recipe-card" id="recipeCard">
+            <h2 class="recipe-name" id="recipeName"></h2>
+            <p class="recipe-vibe-match" id="recipeVibeMatch"></p>
+            <div class="recipe-meta" id="recipeMeta"></div>
+            <h3 class="recipe-section-title">Ingredients</h3>
+            <ul class="ingredients-list" id="ingredientsList"></ul>
+            <h3 class="recipe-section-title">Instructions</h3>
+            <ol class="steps-list" id="stepsList"></ol>
+            <div class="recipe-actions">
+                <button class="btn btn-ghost" onclick="window.print()">&#128424; Print</button>
+                <button class="btn btn-ghost" onclick="generateRecipe()">&#128260; Regenerate</button>
+            </div>
+        </div>
+
+        <!-- history -->
+        <div class="history-section" id="historySection" style="display:none;">
+            <h2>Past Vibes</h2>
+            <div class="history-list" id="historyList"></div>
+            <button class="clear-history" onclick="clearHistory()">Clear all history</button>
+        </div>
+    </div>
+
+    <script>
+    // ============================================================
+    // Recipe From Vibes - where mood meets meal
+    // ============================================================
+
+    // -- state management --
+    let activeDiets = new Set();
+    let currentRecipe = null;
+    let placeholderIndex = 0;
+
+    // the vibe-to-recipe prompt engineering is surprisingly tricky -
+    // too literal and you get 'sad soup', too abstract and it ignores the mood entirely
+    const VIBE_PLACEHOLDERS = [
+        "lazy summer afternoon...",
+        "first date energy...",
+        "2am hunger that won't quit...",
+        "rainy Sunday with a good book...",
+        "aggressive and crunchy...",
+        "cozy but impressive...",
+        "post-breakup revenge cooking...",
+        "grandma's kitchen on a winter morning...",
+        "trying to impress someone who intimidates me...",
+        "I just ran a marathon and could eat a horse...",
+        "chaotic birthday party for one...",
+        "that feeling when the deadline is done..."
+    ];
+
+    // -- pre-built vibe-recipe pairs for when there's no API key --
+    // these are the fallback: curated combos that actually slap
+    const PREBUILT_RECIPES = [
+        {
+            vibe: "lazy summer afternoon",
+            recipe: {
+                name: "Honey-Drizzled Peach Caprese",
+                vibeMatch: "This recipe is pure golden-hour energy. No cooking required, just assembly that feels like an art project. The warm peaches and cool mozzarella mirror that sweet spot between doing something and doing nothing.",
+                time: "10 minutes",
+                difficulty: "Effortless",
+                servings: "2",
+                ingredients: [
+                    "3 ripe peaches, sliced",
+                    "8 oz fresh mozzarella, torn",
+                    "Fresh basil leaves, a generous handful",
+                    "2 tbsp good honey",
+                    "Flaky sea salt",
+                    "Cracked black pepper",
+                    "1 tbsp extra virgin olive oil",
+                    "Balsamic glaze for drizzling"
+                ],
+                steps: [
+                    "Arrange peach slices and torn mozzarella on a plate in whatever pattern feels right. There are no rules here.",
+                    "Tuck basil leaves between the peaches and cheese like little green love notes.",
+                    "Drizzle honey in lazy zigzags across everything.",
+                    "Hit it with olive oil, flaky salt, and cracked pepper.",
+                    "Finish with a dramatic balsamic glaze drizzle. Eat slowly, preferably outside."
+                ]
+            }
+        },
+        {
+            vibe: "2am hunger that won't quit",
+            recipe: {
+                name: "Midnight Garlic Butter Ramen",
+                vibeMatch: "This is the 2am hug your stomach needs. Quick, obscenely savory, requires zero brain cells. The kind of thing that makes you wonder why you'd ever order delivery.",
+                time: "12 minutes",
+                difficulty: "Half-asleep easy",
+                servings: "1",
+                ingredients: [
+                    "1 packet instant ramen (any flavor, we're upgrading it)",
+                    "2 tbsp butter",
+                    "4 cloves garlic, roughly smashed",
+                    "1 egg",
+                    "Soy sauce to taste",
+                    "Sesame oil, a drizzle",
+                    "Green onions if you have them",
+                    "Chili flakes if you're feeling spicy"
+                ],
+                steps: [
+                    "Boil water for your ramen. Use slightly less water than the packet says - we want concentrated flavor.",
+                    "While water heats, melt butter in a small pan. Add smashed garlic and let it sizzle until golden and fragrant.",
+                    "Cook ramen. Add half the seasoning packet (trust me, the butter handles the rest).",
+                    "Crack an egg directly into the boiling broth in the last 2 minutes. Don't stir it - let it poach gently.",
+                    "Pour into your biggest bowl. Top with the garlic butter, green onions, sesame oil, and chili flakes.",
+                    "Eat standing at the counter in the dark. This is the way."
+                ]
+            }
+        },
+        {
+            vibe: "cozy but impressive",
+            recipe: {
+                name: "Brown Butter Sage Gnocchi with Crispy Prosciutto",
+                vibeMatch: "Looks like you spent hours in the kitchen. Actually took 20 minutes. The brown butter does all the heavy lifting while you take all the credit. Peak effort-to-wow ratio.",
+                time: "20 minutes",
+                difficulty: "Surprisingly easy",
+                servings: "2",
+                ingredients: [
+                    "1 lb store-bought gnocchi",
+                    "4 tbsp unsalted butter",
+                    "12 fresh sage leaves",
+                    "4 slices prosciutto",
+                    "1/3 cup freshly grated parmesan",
+                    "Cracked black pepper",
+                    "Pinch of nutmeg",
+                    "Toasted pine nuts (optional but very impressive)"
+                ],
+                steps: [
+                    "Crisp prosciutto in a dry pan until shattery. Set aside on paper towel. Don't clean the pan.",
+                    "Boil gnocchi according to package. They're done when they float. Reserve 1/4 cup pasta water.",
+                    "In the prosciutto pan, melt butter over medium heat. Swirl constantly until it smells nutty and turns golden-brown. This is the magic moment - don't walk away.",
+                    "Add sage leaves to the brown butter. They'll crackle and crisp in about 30 seconds.",
+                    "Toss in the cooked gnocchi. Add a splash of pasta water. Gentle folds, not aggressive stirring.",
+                    "Plate immediately. Shower with parmesan, crack of pepper, pinch of nutmeg. Crumble the prosciutto on top like confetti.",
+                    "Scatter pine nuts if using. Serve with the confidence of someone who definitely did not just use store-bought gnocchi."
+                ]
+            }
+        },
+        {
+            vibe: "aggressive and crunchy",
+            recipe: {
+                name: "Fury Fried Chicken Sandwich",
+                vibeMatch: "Sometimes you need food that fights back. This sandwich has texture on texture on texture - shattering crust, snappy slaw, crunchy pickles. Every bite sounds like crushing your enemies.",
+                time: "35 minutes",
+                difficulty: "Medium (worth it)",
+                servings: "2",
+                ingredients: [
+                    "2 chicken thighs, boneless",
+                    "1 cup buttermilk",
+                    "1 cup flour",
+                    "1/2 cup cornstarch",
+                    "2 tbsp hot sauce (Frank's or similar)",
+                    "1 tsp each: garlic powder, paprika, cayenne",
+                    "Dill pickles, thick-cut",
+                    "2 cups shredded cabbage",
+                    "2 tbsp apple cider vinegar",
+                    "Mayo, hot sauce for spicy mayo",
+                    "Brioche buns, toasted until aggressive",
+                    "Oil for frying"
+                ],
+                steps: [
+                    "Pound chicken thighs to even thickness. Soak in buttermilk + hot sauce for at least 15 minutes (longer is better but we're impatient).",
+                    "Mix flour, cornstarch, and all dry spices. This is your armor coating.",
+                    "Make angry slaw: toss cabbage with vinegar, pinch of sugar, salt. It should bite back.",
+                    "Heat oil to 350F. Pull chicken from buttermilk, dredge aggressively in flour mixture. Press it in. Double dip if you're committed.",
+                    "Fry 5-6 minutes per side until deeply golden and internal temp hits 165F. Rest on a rack, not paper towel.",
+                    "Toast buns until almost burnt on the edges. Spread spicy mayo (3:1 mayo to hot sauce).",
+                    "Stack: bottom bun, spicy mayo, crunchy slaw, fried chicken, thick pickles, more mayo, top bun.",
+                    "Press down slightly. Listen to the crunch. That's the sound of victory."
+                ]
+            }
+        },
+        {
+            vibe: "rainy Sunday with a good book",
+            recipe: {
+                name: "French Onion Soup, Properly",
+                vibeMatch: "This soup takes time, and that's the point. The slow caramelization of onions while rain hits the window is basically meditation. Then you get that bubbling, cheese-draped reward.",
+                time: "1 hour 15 minutes",
+                difficulty: "Patient, not hard",
+                servings: "4",
+                ingredients: [
+                    "4 large yellow onions, thinly sliced",
+                    "3 tbsp butter",
+                    "1 tbsp olive oil",
+                    "1 tsp sugar",
+                    "4 cups good beef broth",
+                    "1/2 cup dry white wine",
+                    "2 sprigs fresh thyme",
+                    "1 bay leaf",
+                    "4 thick slices sourdough or French bread",
+                    "2 cups Gruyere, grated",
+                    "Salt and pepper"
+                ],
+                steps: [
+                    "Melt butter with olive oil in your heaviest pot over medium heat. Add all the onions. Yes, it looks like too many. They'll shrink.",
+                    "Cook onions for 40-50 minutes, stirring every 5 minutes. Add sugar after 20 minutes. They should turn deep mahogany. Don't rush this - read your book between stirs.",
+                    "Deglaze with wine. Scrape up all the dark bits from the bottom - that's liquid gold.",
+                    "Add broth, thyme, bay leaf. Simmer 20 minutes. Season generously.",
+                    "Toast bread slices until crisp and golden.",
+                    "Ladle soup into oven-safe bowls. Float bread on top. Pile embarrassing amounts of Gruyere over everything.",
+                    "Broil until cheese is bubbling and spotty brown. Watch it carefully - the line between perfect and burnt is thin.",
+                    "Let it cool for exactly 3 minutes (the cheese will napalm your mouth otherwise). Then dig in through the cheese cap."
+                ]
+            }
+        },
+        {
+            vibe: "first date energy",
+            recipe: {
+                name: "Seared Scallops with Citrus Risotto",
+                vibeMatch: "Elegant without trying too hard. The scallops say 'I have my life together' while the risotto says 'I'm willing to stir something for 20 minutes for you.' It's intimate cooking.",
+                time: "40 minutes",
+                difficulty: "Moderate (focus required)",
+                servings: "2",
+                ingredients: [
+                    "8 large sea scallops, patted very dry",
+                    "1 cup arborio rice",
+                    "1/2 cup dry white wine",
+                    "3 cups warm chicken broth",
+                    "Zest and juice of 1 lemon",
+                    "Zest of 1 orange",
+                    "2 tbsp mascarpone",
+                    "2 tbsp butter, divided",
+                    "1 shallot, finely diced",
+                    "Fresh chives",
+                    "Olive oil",
+                    "Flaky salt"
+                ],
+                steps: [
+                    "Start risotto: sautee shallot in 1 tbsp butter until soft. Add rice, toast 2 minutes until edges go translucent.",
+                    "Add wine, stir until absorbed. Then begin adding warm broth one ladle at a time, stirring between additions. This takes about 18 minutes. It's meditative.",
+                    "When risotto is creamy but still has bite, stir in mascarpone, citrus zests, and lemon juice. Cover, off heat.",
+                    "Pat scallops obsessively dry (this is the secret to the sear). Season with salt.",
+                    "Screaming hot pan. Oil. Place scallops - don't touch them for 2 minutes. You want a dark golden crust.",
+                    "Flip. Add remaining butter to pan. Baste scallops with the foamy butter for 1 more minute.",
+                    "Plate risotto in shallow bowls. Arrange scallops on top. Finish with chives and flaky salt.",
+                    "Serve with the confidence of someone who definitely planned this and didn't just wing it."
+                ]
+            }
+        },
+        {
+            vibe: "post-breakup revenge cooking",
+            recipe: {
+                name: "The Best Chocolate Lava Cake (For One)",
+                vibeMatch: "Rich, dramatic, and entirely for you. The molten center is a metaphor for your emotions. Making something this indulgent, just for yourself, is the most powerful move.",
+                time: "25 minutes",
+                difficulty: "Theatrical but doable",
+                servings: "1 (generously)",
+                ingredients: [
+                    "3 oz dark chocolate (70%+), the good stuff",
+                    "3 tbsp butter",
+                    "1 egg + 1 egg yolk",
+                    "3 tbsp sugar",
+                    "1 tbsp flour",
+                    "Pinch of salt and espresso powder",
+                    "Vanilla ice cream (non-negotiable)",
+                    "Cocoa powder for dusting"
+                ],
+                steps: [
+                    "Preheat oven to 425F. Butter and cocoa-dust a ramekin like you're preparing a throne.",
+                    "Melt chocolate and butter together. Microwave in 30-second bursts or use a double boiler if you're feeling dramatic.",
+                    "Whisk egg, yolk, and sugar until thick and pale. You want it ribbon-stage - the whisk should leave trails.",
+                    "Fold chocolate mixture into eggs. Then fold in flour, salt, and espresso powder. The batter should look like liquid silk.",
+                    "Pour into ramekin. You can refrigerate at this point and bake later (revenge is a dish best served whenever you're ready).",
+                    "Bake 12-14 minutes. The edges should be set but the center should jiggle like it has secrets.",
+                    "Let it sit 1 minute. Run a knife around the edge. Invert onto a plate with the confidence of someone who knows their worth.",
+                    "Crack it open. Watch the molten center flow. Add ice cream. You don't need anyone to share this with."
+                ]
+            }
+        },
+        {
+            vibe: "grandma's kitchen on a winter morning",
+            recipe: {
+                name: "Cinnamon Sugar Pull-Apart Bread",
+                vibeMatch: "Warm, sweet, and made with love that you can actually taste. The kind of thing that fills a kitchen with the smell of belonging. Each piece tears off like a little hug.",
+                time: "2 hours (mostly rising time)",
+                difficulty: "Gentle patience",
+                servings: "8",
+                ingredients: [
+                    "3 cups all-purpose flour",
+                    "1 packet instant yeast",
+                    "3/4 cup warm milk",
+                    "1/4 cup sugar",
+                    "1/3 cup butter, melted (plus more for coating)",
+                    "2 eggs",
+                    "1 tsp vanilla",
+                    "For coating: 3/4 cup sugar + 2 tbsp cinnamon",
+                    "4 tbsp butter, melted for dipping",
+                    "Pinch of salt and love"
+                ],
+                steps: [
+                    "Mix warm milk, yeast, and a pinch of sugar. Wait 5 minutes until it gets foamy and alive.",
+                    "Combine flour, sugar, salt. Add yeast mixture, melted butter, eggs, vanilla. Knead 8 minutes until smooth and elastic.",
+                    "Let dough rise in a warm spot for 1 hour. Cover with a tea towel like you're tucking it in.",
+                    "Mix cinnamon and sugar in a bowl. This is going to smell incredible.",
+                    "Roll dough out, cut into squares. Dip each piece in melted butter, then roll in cinnamon sugar.",
+                    "Layer the coated pieces vertically in a buttered loaf pan. Pack them in snugly - they're going to puff up together.",
+                    "Let rise 30 more minutes. Preheat oven to 350F.",
+                    "Bake 30-35 minutes until golden on top and a toothpick comes out clean(ish).",
+                    "Let cool 10 minutes, then invert onto a plate. Pull apart with your hands. Share, or don't."
+                ]
+            }
+        },
+        {
+            vibe: "chaotic birthday party for one",
+            recipe: {
+                name: "Funfetti Mug Cake with Whipped Cream Tower",
+                vibeMatch: "Celebration doesn't need a crowd. This is maximalist joy in miniature - sprinkles, frosting, the works. Made in 5 minutes because you deserve cake NOW, not in an hour.",
+                time: "5 minutes",
+                difficulty: "Joyfully easy",
+                servings: "1 party animal",
+                ingredients: [
+                    "4 tbsp flour",
+                    "3 tbsp sugar",
+                    "1/4 tsp baking powder",
+                    "3 tbsp milk",
+                    "2 tbsp melted butter or oil",
+                    "1/2 tsp vanilla extract",
+                    "2 tbsp rainbow sprinkles (plus more for the top)",
+                    "Whipped cream (the can kind, go wild)",
+                    "1 birthday candle"
+                ],
+                steps: [
+                    "In your biggest mug, whisk flour, sugar, and baking powder.",
+                    "Add milk, melted butter, and vanilla. Stir until smooth. A few lumps are fine - we're not entering competitions.",
+                    "Fold in sprinkles gently so they don't bleed their colors (save some for the top).",
+                    "Microwave 60-90 seconds. It should rise up dramatically and set on top but stay slightly gooey inside.",
+                    "Let it cool for exactly 30 seconds (patience was never the vibe here).",
+                    "Build an absurd tower of whipped cream on top. More sprinkles. Stick a candle in it.",
+                    "Light the candle. Sing to yourself. Make a wish. Blow it out.",
+                    "Eat directly from the mug while standing in the kitchen. Happy birthday to you."
+                ]
+            }
+        },
+        {
+            vibe: "trying to impress someone who intimidates me",
+            recipe: {
+                name: "Pan-Seared Duck Breast with Cherry Reduction",
+                vibeMatch: "This screams competence. Duck sounds terrifying to cook but is actually just 'score skin, start cold pan, flip once.' The cherry reduction is just fruit + wine + heat. You'll look like a genius.",
+                time: "30 minutes",
+                difficulty: "Seems hard, actually straightforward",
+                servings: "2",
+                ingredients: [
+                    "2 duck breasts",
+                    "1 cup fresh or frozen cherries, halved",
+                    "1/3 cup red wine",
+                    "2 tbsp balsamic vinegar",
+                    "1 tbsp honey",
+                    "1 sprig fresh rosemary",
+                    "Salt and pepper generously",
+                    "Side: roasted fingerling potatoes or creamy polenta"
+                ],
+                steps: [
+                    "Score duck skin in a crosshatch pattern. Don't cut into the meat - just through the fat. Season aggressively with salt and pepper.",
+                    "Place duck SKIN DOWN in a COLD pan. Turn to medium. The slow render is how you get crispy skin without burning.",
+                    "Cook skin-side down 12-15 minutes. Pour off excess fat every few minutes (save it - duck fat roasted potatoes are a gift).",
+                    "Flip. Cook 3-4 more minutes for medium-rare. Rest on a cutting board 5 minutes.",
+                    "In the same pan with residual duck fat, add cherries. Cook 2 minutes until they start to burst.",
+                    "Add wine, balsamic, honey, rosemary. Reduce until syrupy, about 4 minutes.",
+                    "Slice duck against the grain. Fan it out on the plate (presentation matters when you're trying to impress).",
+                    "Spoon cherry reduction over and around. The contrast of the pink meat and dark cherries is stunning.",
+                    "Serve with quiet confidence. If they ask how you made it, just smile."
+                ]
+            }
+        },
+        {
+            vibe: "that feeling when the deadline is done",
+            recipe: {
+                name: "Everything Nachos, Maximum Edition",
+                vibeMatch: "You survived. Now pile every good thing onto chips with zero regard for moderation. This is the culinary equivalent of collapsing onto the couch. Pure victory fuel.",
+                time: "15 minutes",
+                difficulty: "Impossible to mess up",
+                servings: "1-4 depending on sharing mood",
+                ingredients: [
+                    "1 big bag tortilla chips",
+                    "2 cups shredded cheese (mix of cheddar and jack)",
+                    "1 can black beans, drained",
+                    "1 cup salsa or pico de gallo",
+                    "1 avocado, chunked",
+                    "Pickled jalapenos",
+                    "Sour cream",
+                    "Hot sauce of choice",
+                    "Fresh cilantro",
+                    "Lime wedges",
+                    "Leftover protein if you have it (pulled chicken, ground beef, whatever)"
+                ],
+                steps: [
+                    "Preheat oven to 400F or just use the broiler if you're truly done waiting for things.",
+                    "Spread chips on your biggest sheet pan. Layer cheese and beans. Add more chips. More cheese. This is not the time for restraint.",
+                    "Broil/bake until cheese is melted and bubbling at the edges, 5-8 minutes.",
+                    "Remove and immediately add all the cold toppings: salsa, avocado, jalapenos, cilantro.",
+                    "Drizzle sour cream and hot sauce in artistic patterns (or chaotic ones, you've earned it).",
+                    "Squeeze lime over everything.",
+                    "Eat directly from the pan. Put on something mindless to watch. You did it."
+                ]
+            }
+        },
+        {
+            vibe: "I just ran a marathon and could eat a horse",
+            recipe: {
+                name: "The Recovery Bowl: Loaded Sweet Potato Situation",
+                vibeMatch: "Your body needs everything right now - carbs to refuel, protein to rebuild, fats to satisfy. This bowl is nutritionally dense but also tastes like a reward, not a prescription.",
+                time: "25 minutes",
+                difficulty: "Minimal effort, maximum payoff",
+                servings: "1 hungry champion",
+                ingredients: [
+                    "1 large sweet potato",
+                    "2 eggs",
+                    "1/2 avocado",
+                    "1/2 cup black beans",
+                    "2 tbsp tahini",
+                    "Hot sauce",
+                    "Everything bagel seasoning",
+                    "Handful of spinach or arugula",
+                    "Salt, pepper, olive oil"
+                ],
+                steps: [
+                    "Microwave sweet potato 5-7 minutes until completely soft (poke holes first unless you want a potato explosion).",
+                    "While that cooks, fry two eggs however you like them. Runny yolks recommended for maximum sauce potential.",
+                    "Warm black beans in a small pot or microwave. Season with cumin and salt.",
+                    "Split sweet potato open. Smash it slightly to create a crater for toppings.",
+                    "Layer in: beans, greens (they'll wilt slightly from the heat), sliced avocado, eggs on top.",
+                    "Drizzle tahini and hot sauce. Hit it with everything bagel seasoning.",
+                    "Eat slowly. You earned every single calorie in this bowl. Hydrate. Be proud."
+                ]
+            }
+        }
+    ];
+
+    // -- random vibes for the surprise button --
+    // these are intentionally weird and evocative
+    const SURPRISE_VIBES = [
+        "the calm after screaming into a pillow",
+        "cottage in the woods, mysterious fog outside",
+        "dancing alone at 3am to a song that finally makes sense",
+        "the smugness of having leftovers when everyone else is ordering delivery",
+        "a warm hug from someone who smells like woodsmoke",
+        "unhinged determination at the farmer's market",
+        "the emotional range of a thunderstorm",
+        "main character energy on a Tuesday",
+        "soft rebellion against the wellness industry",
+        "the nostalgia of a song you forgot you loved",
+        "victoriously petty",
+        "the food equivalent of a standing ovation",
+        "comfort that borders on decadent",
+        "what a sunset would taste like",
+        "bold enough to double the garlic"
+    ];
+
+    // ============================================================
+    // -- initialization --
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // load API key if saved
+        const savedKey = localStorage.getItem('rfv_api_key');
+        if (savedKey) {
+            document.getElementById('apiKeyInput').value = savedKey;
+        }
+
+        // load dietary preferences
+        const savedDiets = JSON.parse(localStorage.getItem('rfv_diets') || '[]');
+        savedDiets.forEach(diet => {
+            const btn = document.querySelector(`[data-diet="${diet}"]`);
+            if (btn) {
+                btn.classList.add('active');
+                activeDiets.add(diet);
+            }
+        });
+
+        // start placeholder cycling
+        cyclePlaceholder();
+        setInterval(cyclePlaceholder, 3000);
+
+        // render history
+        renderHistory();
+    });
+
+    // -- placeholder text cycles through vibe examples --
+    // gives people permission to be weird with their input
+    function cyclePlaceholder() {
+        const input = document.getElementById('vibeInput');
+        if (document.activeElement === input && input.value) return;
+        input.placeholder = VIBE_PLACEHOLDERS[placeholderIndex];
+        placeholderIndex = (placeholderIndex + 1) % VIBE_PLACEHOLDERS.length;
+    }
+
+    // ============================================================
+    // -- settings panel --
+    // ============================================================
+    function toggleSettings() {
+        document.getElementById('settingsPanel').classList.toggle('open');
+    }
+
+    function saveApiKey() {
+        const key = document.getElementById('apiKeyInput').value.trim();
+        if (key) {
+            localStorage.setItem('rfv_api_key', key);
+        } else {
+            localStorage.removeItem('rfv_api_key');
+        }
+    }
+
+    // ============================================================
+    // -- dietary toggle logic --
+    // ============================================================
+    function toggleDiet(btn) {
+        const diet = btn.dataset.diet;
+        btn.classList.toggle('active');
+        if (activeDiets.has(diet)) {
+            activeDiets.delete(diet);
+        } else {
+            activeDiets.add(diet);
+        }
+        localStorage.setItem('rfv_diets', JSON.stringify([...activeDiets]));
+    }
+
+    // ============================================================
+    // -- main recipe generation --
+    // ============================================================
+    function handleKeydown(e) {
+        // cmd/ctrl + enter to submit
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            generateRecipe();
+        }
+    }
+
+    function surpriseMe() {
+        const vibe = SURPRISE_VIBES[Math.floor(Math.random() * SURPRISE_VIBES.length)];
+        document.getElementById('vibeInput').value = vibe;
+        generateRecipe();
+    }
+
+    async function generateRecipe() {
+        const vibeInput = document.getElementById('vibeInput');
+        const vibe = vibeInput.value.trim();
+        if (!vibe) {
+            vibeInput.focus();
+            return;
+        }
+
+        const apiKey = localStorage.getItem('rfv_api_key');
+
+        showLoading(true);
+        hideRecipeCard();
+
+        try {
+            let recipe;
+            if (apiKey) {
+                recipe = await generateWithClaude(vibe, apiKey);
+            } else {
+                // fallback: match against pre-built recipes or pick closest vibe
+                recipe = await generateFromPrebuilt(vibe);
+            }
+
+            currentRecipe = recipe;
+            displayRecipe(recipe);
+            saveToHistory(vibe, recipe);
+        } catch (err) {
+            console.error('Recipe generation failed:', err);
+            // graceful fallback - still show something tasty
+            const fallback = await generateFromPrebuilt(vibe);
+            currentRecipe = fallback;
+            displayRecipe(fallback);
+            saveToHistory(vibe, fallback);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    // -- Claude API integration --
+    // the prompt is the secret sauce here (pun intended).
+    // we need to give Claude enough creative freedom to be playful
+    // but enough structure that the output is parseable
+    async function generateWithClaude(vibe, apiKey) {
+        const dietaryNote = activeDiets.size > 0
+            ? `\n\nIMPORTANT DIETARY RESTRICTIONS: The recipe MUST be ${[...activeDiets].join(' and ')}. Do not include any ingredients that violate these restrictions.`
+            : '';
+
+        const prompt = `You are a creative chef who generates recipes based on moods and vibes. The user will give you a feeling, energy, or mood - and you need to create a recipe that EMBODIES that vibe. Not literally (don't make "sad soup" for sad vibes) but something that captures the essence of the feeling through flavors, textures, effort level, and eating experience.
+
+The vibe is: "${vibe}"${dietaryNote}
+
+Respond in this exact JSON format (no markdown, no code fences, just raw JSON):
+{
+    "name": "Creative Recipe Name",
+    "vibeMatch": "2-3 sentences explaining WHY this recipe matches the vibe. Be playful and specific.",
+    "time": "estimated total time",
+    "difficulty": "a creative difficulty description (not just easy/medium/hard)",
+    "servings": "number and optional witty note",
+    "ingredients": ["ingredient 1 with amount", "ingredient 2 with amount"],
+    "steps": ["Step 1 full instruction", "Step 2 full instruction"]
+}
+
+Be creative, warm, and slightly irreverent. Write steps like you're talking to a friend, not reading a textbook. Include little tips and humor in the instructions. The recipe should be actually cookable and delicious.`;
+
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+                model: 'claude-sonnet-4-20250514',
+                max_tokens: 1500,
+                messages: [{
+                    role: 'user',
+                    content: prompt
+                }]
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`API request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const text = data.content[0].text;
+
+        // parse the JSON response - Claude is usually good about this
+        // but we do a bit of cleanup just in case
+        const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        return JSON.parse(cleaned);
+    }
+
+    // -- pre-built fallback with fuzzy matching --
+    // when there's no API key, we try to find the closest vibe match
+    // from our curated collection. not perfect, but surprisingly decent
+    async function generateFromPrebuilt(vibe) {
+        // simulate a brief delay so it feels like something's happening
+        await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+
+        const vibeLower = vibe.toLowerCase();
+
+        // simple keyword matching - find the best pre-built match
+        let bestMatch = null;
+        let bestScore = 0;
+
+        for (const item of PREBUILT_RECIPES) {
+            const score = calculateVibeMatch(vibeLower, item.vibe.toLowerCase());
+            if (score > bestScore) {
+                bestScore = score;
+                bestMatch = item;
+            }
+        }
+
+        // if no good match, pick a random one and adjust the vibe description
+        if (bestScore < 0.1) {
+            const randomItem = PREBUILT_RECIPES[Math.floor(Math.random() * PREBUILT_RECIPES.length)];
+            return {
+                ...randomItem.recipe,
+                vibeMatch: `We couldn't find an exact match for "${vibe}" but this felt close to the energy. ${randomItem.recipe.vibeMatch} (Add a Claude API key in settings for custom-generated recipes!)`
+            };
+        }
+
+        return bestMatch.recipe;
+    }
+
+    // dumb-but-functional keyword overlap scoring
+    // a proper NLP solution would be overkill for a fallback
+    function calculateVibeMatch(input, target) {
+        const inputWords = input.split(/\s+/).filter(w => w.length > 2);
+        const targetWords = target.split(/\s+/).filter(w => w.length > 2);
+
+        let score = 0;
+        for (const word of inputWords) {
+            if (targetWords.some(tw => tw.includes(word) || word.includes(tw))) {
+                score += 1;
+            }
+        }
+
+        // bonus for substring matches in the full vibe string
+        if (target.includes(input) || input.includes(target)) {
+            score += 3;
+        }
+
+        return score / Math.max(inputWords.length, 1);
+    }
+
+    // ============================================================
+    // -- UI rendering --
+    // ============================================================
+    function showLoading(show) {
+        const el = document.getElementById('loadingArea');
+        const btn = document.getElementById('cookBtn');
+        if (show) {
+            el.classList.add('visible');
+            btn.disabled = true;
+        } else {
+            el.classList.remove('visible');
+            btn.disabled = false;
+        }
+    }
+
+    function hideRecipeCard() {
+        document.getElementById('recipeCard').classList.remove('visible');
+        document.getElementById('printBtn').style.display = 'none';
+    }
+
+    function displayRecipe(recipe) {
+        document.getElementById('recipeName').textContent = recipe.name;
+        document.getElementById('recipeVibeMatch').textContent = recipe.vibeMatch;
+
+        // meta items (time, difficulty, servings)
+        const metaHtml = `
+            <div class="recipe-meta-item"><span class="icon">&#9201;</span> ${recipe.time}</div>
+            <div class="recipe-meta-item"><span class="icon">&#128200;</span> ${recipe.difficulty}</div>
+            <div class="recipe-meta-item"><span class="icon">&#127860;</span> ${recipe.servings}</div>
+        `;
+        document.getElementById('recipeMeta').innerHTML = metaHtml;
+
+        // ingredients
+        const ingredientsHtml = recipe.ingredients
+            .map(ing => `<li>${ing}</li>`)
+            .join('');
+        document.getElementById('ingredientsList').innerHTML = ingredientsHtml;
+
+        // steps
+        const stepsHtml = recipe.steps
+            .map(step => `<li>${step}</li>`)
+            .join('');
+        document.getElementById('stepsList').innerHTML = stepsHtml;
+
+        // show card with animation
+        document.getElementById('recipeCard').classList.add('visible');
+        document.getElementById('printBtn').style.display = 'inline-flex';
+
+        // scroll to recipe
+        setTimeout(() => {
+            document.getElementById('recipeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+
+    // ============================================================
+    // -- history management (localStorage) --
+    // ============================================================
+    function getHistory() {
+        return JSON.parse(localStorage.getItem('rfv_history') || '[]');
+    }
+
+    function saveToHistory(vibe, recipe) {
+        const history = getHistory();
+        // prevent duplicates of the exact same vibe
+        const existing = history.findIndex(h => h.vibe === vibe);
+        if (existing !== -1) {
+            history.splice(existing, 1);
+        }
+        // add to front, cap at 20 entries
+        history.unshift({ vibe, recipe, timestamp: Date.now() });
+        if (history.length > 20) history.pop();
+        localStorage.setItem('rfv_history', JSON.stringify(history));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        const history = getHistory();
+        const section = document.getElementById('historySection');
+        const list = document.getElementById('historyList');
+
+        if (history.length === 0) {
+            section.style.display = 'none';
+            return;
+        }
+
+        section.style.display = 'block';
+        list.innerHTML = history.map((item, i) => `
+            <div class="history-item" onclick="loadFromHistory(${i})">
+                <span class="history-vibe">${escapeHtml(item.vibe)}</span>
+                <span class="history-recipe-name">${escapeHtml(item.recipe.name)}</span>
+                <button class="history-delete" onclick="deleteHistoryItem(event, ${i})" aria-label="Delete">&times;</button>
+            </div>
+        `).join('');
+    }
+
+    function loadFromHistory(index) {
+        const history = getHistory();
+        const item = history[index];
+        if (item) {
+            document.getElementById('vibeInput').value = item.vibe;
+            displayRecipe(item.recipe);
+            currentRecipe = item.recipe;
+        }
+    }
+
+    function deleteHistoryItem(event, index) {
+        event.stopPropagation();
+        const history = getHistory();
+        history.splice(index, 1);
+        localStorage.setItem('rfv_history', JSON.stringify(history));
+        renderHistory();
+    }
+
+    function clearHistory() {
+        if (confirm('Clear all recipe history? This cannot be undone.')) {
+            localStorage.removeItem('rfv_history');
+            renderHistory();
+        }
+    }
+
+    // -- utility --
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+    </script>
+</body>
+</html>
